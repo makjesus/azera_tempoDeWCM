@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Azera - Tempo na WCM</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Roboto Mono', monospace;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 10px;
+      text-shadow: 0 0 10px #ff6b6b;
+    }
+
+    .info {
+      font-size: 1.1em;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+
+    .status {
+      background: #8b0000;
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    .timer {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 30px 0;
+      font-size: 1.4em;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px 20px;
+      border-radius: 10px;
+      min-width: 100px;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+    .label {
+      font-size: 0.8em;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.9em;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      .timer { flex-direction: column; align-items: center; }
+      .time-box { min-width: 80%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Azera - Tempo na Retífica WCM</h1>
+    <p class="info">
+      <strong>Entrada:</strong> 07 de Outubro de 2025<br>
+      <strong>Status:</strong> Aguardando peças e disponibilidade do mecânico
+    </p>
+
+    <div class="status">
+      ⏳ AGUARDANDO PEÇAS E MECÂNICO PARA REMONTAGEM
+    </div>
+
+    <div class="timer" id="timer">
+      <!-- Preenchido via JS -->
+    </div>
+
+    <footer>
+      Projeto: <strong>azera_tempoDeWCM</strong> | Atualizado em tempo real
+    </footer>
+  </div>
+
+  <script>
+    // Data de entrada: 07/10/2025 00:00:00
+    const entrada = new Date('2025-10-07T00:00:00');
+
+    function atualizarContador() {
+      const agora = new Date();
+      let diff = Math.floor((agora - entrada) / 1000); // segundos
+
+      if (diff < 0) {
+        document.getElementById('timer').innerHTML = '<p>Ainda não entrou na retífica.</p>';
+        return;
+      }
+
+      // Cálculo detalhado
+      const segundos = diff % 60;
+      diff = Math.floor(diff / 60);
+
+      const minutos = diff % 60;
+      diff = Math.floor(diff / 60);
+
+      const horas = diff % 24;
+      diff = Math.floor(diff / 24);
+
+      // Cálculo de meses e anos (aproximado, mas preciso)
+      const anoAtual = agora.getFullYear();
+      const mesAtual = agora.getMonth();
+      const diaAtual = agora.getDate();
+
+      const anoEntrada = 2025;
+      const mesEntrada = 9; // outubro (0-indexado)
+      const diaEntrada = 7;
+
+      let anos = anoAtual - anoEntrada;
+      let meses = mesAtual - mesEntrada;
+      let dias = diaAtual - diaEntrada;
+
+      if (dias < 0) {
+        meses--;
+        const ultimoDiaMesAnterior = new Date(anoAtual, mesAtual, 0).getDate();
+        dias += ultimoDiaMesAnterior;
+      }
+
+      if (meses < 0) {
+        anos--;
+        meses += 12;
+      }
+
+      // Ajuste se ainda não completou o ciclo
+      if (agora < new Date(anoAtual, mesEntrada + meses, diaEntrada)) {
+        meses--;
+        if (meses < 0) {
+          anos--;
+          meses = 11;
+        }
+      }
+
+      // Renderizar
+      const timerHTML = `
+        <div class="time-box"><span>${anos}</span><div class="label">Ano${anos !== 1 ? 's' : ''}</div></div>
+        <div class="time-box"><span>${meses}</span><div class="label">Mês${meses !== 1 ? 'es' : ''}</div></div>
+        <div class="time-box"><span>${dias}</span><div class="label">Dia${dias !== 1 ? 's' : ''}</div></div>
+        <div class="time-box"><span>${horas.toString().padStart(2, '0')}</span><div class="label">Hora${horas !== 1 ? 's' : ''}</div></div>
+        <div class="time-box"><span>${minutos.toString().padStart(2, '0')}</span><div class="label">Minuto${minutos !== 1 ? 's' : ''}</div></div>
+        <div class="time-box"><span>${segundos.toString().padStart(2, '0')}</span><div class="label">Segundo${segundos !== 1 ? 's' : ''}</div></div>
+      `;
+
+      document.getElementById('timer').innerHTML = timerHTML;
+    }
+
+    // Atualiza a cada segundo
+    setInterval(atualizarContador, 1000);
+    atualizarContador(); // Primeira execução
+  </script>
+</body>
+</html>
